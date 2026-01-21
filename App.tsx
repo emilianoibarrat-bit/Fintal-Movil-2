@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect, Suspense, createContext, useContext } from 'react';
+import React, { useState, useEffect, Suspense, createContext } from 'react';
 import { VistaApp, Publicacion, Notificacion, PerfilUsuario, Transaccion, Comentario, AppContextType } from './types';
 import LandingView from './views/Landing';
 import FeedView from './views/Feed';
@@ -131,7 +130,7 @@ const App: React.FC = () => {
     const manejarCambioHash = () => {
       const hash = window.location.hash.replace('#', '') as VistaApp;
       const vistasPrivadas: VistaApp[] = ['comunidad', 'asesores', 'panel', 'ajustes'];
-      
+
       if (vistasPrivadas.includes(hash) && !estaAutenticado) {
         setAuthAbierto(true);
         window.location.hash = 'inicio';
@@ -143,8 +142,10 @@ const App: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
+
     window.addEventListener('hashchange', manejarCambioHash);
     manejarCambioHash();
+
     return () => window.removeEventListener('hashchange', manejarCambioHash);
   }, [estaAutenticado]);
 
@@ -260,29 +261,44 @@ const App: React.FC = () => {
   };
 
   return (
-    <AppContext.Provider value={{ 
-      publicaciones, usuario, gastos, 
+    <AppContext.Provider value={{
+      publicaciones, usuario, gastos,
       agregarPublicacion, agregarComentario, agregarTransaccion, eliminarTransaccion,
-      notificar, navegarA, abrirAuth: () => setAuthAbierto(true), 
+      notificar, navegarA, abrirAuth: () => setAuthAbierto(true),
       actualizarUsuario, alternarLike, alternarCompartir
     }}>
-      <div className="min-h-screen bg-white dark:bg-zinc-950 font-sans transition-colors duration-500">
-        <Suspense fallback={<div className="flex h-screen items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"></div></div>}>
+      {/* Cambios: overflow-x-hidden + contenedor responsivo */}
+      <div className="min-h-screen w-full overflow-x-hidden bg-white dark:bg-zinc-950 font-sans transition-colors duration-500">
+        <Suspense
+          fallback={
+            <div className="flex h-screen items-center justify-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"></div>
+            </div>
+          }
+        >
           {renderizarVista()}
         </Suspense>
-        
+
         {notificacion && <Toast message={notificacion.mensaje} type={notificacion.tipo} />}
-        
+
         <AuthModal isOpen={authAbierto} onClose={() => setAuthAbierto(false)} />
 
         {vistaActual !== 'inicio' && estaAutenticado && (
           <>
-            <button 
+            {/* Cambios: botón flotante responsive (más chico en móvil) */}
+            <button
               onClick={() => setIaAbierta(true)}
-              className="fixed bottom-6 right-6 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-slate-900 shadow-2xl transition-all hover:scale-110 active:scale-95 border-4 border-white dark:border-zinc-900"
+              className="
+                fixed z-50 flex items-center justify-center rounded-full bg-primary text-slate-900 shadow-2xl
+                transition-all hover:scale-110 active:scale-95 border-4 border-white dark:border-zinc-900
+                bottom-4 right-4 h-14 w-14
+                sm:bottom-6 sm:right-6 sm:h-16 sm:w-16
+              "
+              aria-label="Abrir asistente de IA"
             >
-              <span className="material-symbols-outlined !text-[32px] fill-1">smart_toy</span>
+              <span className="material-symbols-outlined fill-1 !text-[28px] sm:!text-[32px]">smart_toy</span>
             </button>
+
             <AIAssistant isOpen={iaAbierta} onClose={() => setIaAbierta(false)} />
           </>
         )}
